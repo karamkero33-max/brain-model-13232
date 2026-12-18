@@ -1,0 +1,431 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Explorer</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b1425;
+ color:#f1f5ff;
+}
+header{
+ padding:25px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:#111e34;
+ border-bottom:1px solid #263957;
+}
+.logo{font-size:25px;font-weight:bold;color:#55d6d0}
+nav button,.tab{
+ background:transparent;
+ border:1px solid #40516d;
+ color:white;
+ padding:11px 19px;
+ border-radius:10px;
+ cursor:pointer;
+ margin:4px;
+}
+button:hover,.active{background:#167e87!important}
+.container{max-width:1150px;margin:auto;padding:30px 20px}
+.hero{text-align:center;padding:25px 10px}
+.hero h1{font-size:40px;margin-bottom:10px}
+.hero p{color:#a8bad2}
+.tabs{text-align:center;margin:25px}
+.panel{
+ background:#14243b;
+ padding:24px;
+ border-radius:17px;
+ border:1px solid #2b405e;
+}
+.explore{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:25px;
+}
+.brain{
+ width:100%;
+ max-width:510px;
+ display:block;
+ margin:auto;
+}
+.region{
+ cursor:pointer;
+ stroke:#0b1425;
+ stroke-width:3;
+ transition:.2s;
+}
+.region:hover,.region.selected{
+ stroke:white;
+ stroke-width:5;
+ filter:brightness(1.3);
+}
+.info h2{color:#55d6d0}
+.info p{line-height:1.8;color:#d1dbea}
+.info h3{color:#f5c66b}
+.region-list{
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-top:20px;
+}
+.region-list button{
+ border:1px solid #425775;
+ background:#1d304c;
+ color:white;
+ padding:11px;
+ border-radius:9px;
+ cursor:pointer;
+}
+.search{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #40516d;
+ background:#0b1425;
+ color:white;
+ margin-bottom:15px;
+}
+.quiz-question{font-size:21px;line-height:1.5}
+.answer{
+ display:block;
+ width:100%;
+ text-align:left;
+ padding:15px;
+ margin:10px 0;
+ border-radius:10px;
+ border:1px solid #40516d;
+ background:#1d304c;
+ color:white;
+ cursor:pointer;
+}
+.answer.correct{background:#176b50}
+.answer.wrong{background:#873c47}
+#feedback{margin:18px 0;font-weight:bold}
+.score{color:#55d6d0;font-size:19px}
+.hidden{display:none}
+footer{text-align:center;padding:30px;color:#8294ad}
+@media(max-width:750px){
+ .explore{grid-template-columns:1fr}
+ .hero h1{font-size:30px}
+ header{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🧠 Brain Explorer</div>
+ <div>LEARN • EXPLORE • DISCOVER</div>
+</header>
+
+<div class="container">
+
+<section class="hero">
+ <h1>Explore the Human Brain</h1>
+ <p>Discover the amazing parts of your brain and how they work together.</p>
+</section>
+
+<div class="tabs">
+ <button class="tab active" onclick="showMode('explore',this)">🔬 Explore Mode</button>
+ <button class="tab" onclick="showMode('quiz',this)">📝 Quiz Mode</button>
+</div>
+
+<!-- EXPLORE MODE -->
+<section id="explore">
+
+<div class="explore">
+
+<div class="panel">
+ <h2>Interactive Brain Map</h2>
+ <p style="color:#9fb2ca">Click on a colored region to explore it.</p>
+
+ <svg class="brain" viewBox="0 0 500 390" xmlns="http://www.w3.org/2000/svg">
+
+ <!-- Brain silhouette -->
+ <path d="M65 190 C40 130 80 55 155 48 C205 12 270 30 310 45 C390 40 445 100 445 170 C465 230 410 270 365 280 C345 330 290 330 260 300 L175 300 C100 290 60 250 65 190Z"
+ fill="#dce6ee" stroke="#fff" stroke-width="5"/>
+
+ <!-- Frontal -->
+ <path class="region selected" id="shape-frontal"
+ d="M65 190 C40 130 80 55 155 48 C180 60 190 115 170 165 C155 210 160 250 175 300 C100 290 60 250 65 190Z"
+ fill="#f2a65a" onclick="selectRegion('frontal')"/>
+
+ <!-- Parietal -->
+ <path class="region" id="shape-parietal"
+ d="M155 48 C205 12 270 30 310 45 C330 85 310 130 280 155 C235 160 195 135 170 165 C190 115 180 60 155 48Z"
+ fill="#54c7b5" onclick="selectRegion('parietal')"/>
+
+ <!-- Occipital -->
+ <path class="region" id="shape-occipital"
+ d="M310 45 C390 40 445 100 445 170 C465 230 410 270 365 280 C345 250 350 205 340 170 C330 120 330 80 310 45Z"
+ fill="#8b86df" onclick="selectRegion('occipital')"/>
+
+ <!-- Temporal -->
+ <path class="region" id="shape-temporal"
+ d="M170 165 C195 135 235 160 280 155 C320 150 340 170 340 205 C330 250 285 270 240 260 C195 260 175 235 160 215Z"
+ fill="#e77fa8" onclick="selectRegion('temporal')"/>
+
+ <!-- Cerebellum -->
+ <path class="region" id="shape-cerebellum"
+ d="M340 205 C365 190 410 220 405 250 C400 290 370 310 335 300 C315 285 315 260 340 205Z"
+ fill="#e6c75c" onclick="selectRegion('cerebellum')"/>
+
+ <!-- Brainstem -->
+ <path class="region" id="shape-brainstem"
+ d="M275 255 C295 245 315 260 320 280 L315 340 L285 345 L285 300 C270 290 265 275 275 255Z"
+ fill="#72a9dc" onclick="selectRegion('brainstem')"/>
+
+ <g fill="#102039" font-size="12" font-weight="bold" text-anchor="middle">
+ <text x="110" y="175">F</text>
+ <text x="240" y="90">P</text>
+ <text x="390" y="150">O</text>
+ <text x="250" y="215">T</text>
+ <text x="370" y="270">C</text>
+ <text x="300" y="320">B</text>
+ </g>
+ </svg>
+
+ <div class="region-list" id="regionButtons"></div>
+</div>
+
+<div class="panel info">
+ <div style="color:#9fb2ca">BRAIN REGION DETAILS</div>
+ <h2 id="regionName">Frontal Lobe</h2>
+ <h3>📍 Location</h3>
+ <p id="location"></p>
+ <h3>⚡ Main Functions</h3>
+ <p id="functions"></p>
+ <h3>🌍 Real-Life Example</h3>
+ <p id="example"></p>
+</div>
+
+</div>
+</section>
+
+<!-- QUIZ MODE -->
+<section id="quiz" class="panel hidden">
+ <h2>🧠 Brain Challenge</h2>
+ <p>Test your knowledge of the human brain!</p>
+
+ <div class="score">
+ Score: <span id="score">0</span> |
+ Question: <span id="questionNumber">1</span>/10
+</div>
+
+<div id="questionArea">
+ <h3 class="quiz-question" id="question"></h3>
+ <div id="answers"></div>
+ <p id="feedback"></p>
+ <button class="tab" id="nextButton" onclick="nextQuestion()" disabled>
+ Next Question →
+ </button>
+</div>
+
+<div id="result" class="hidden">
+ <h2>🎉 Quiz Completed!</h2>
+ <h1 id="finalScore"></h1>
+ <p id="resultMessage"></p>
+ <button class="tab" onclick="restartQuiz()">Try Again ↻</button>
+</div>
+</section>
+
+</div>
+
+<footer>
+ Brain Explorer | Educational Science Project 🧠
+</footer>
+
+<script>
+
+const regions = {
+ frontal:{
+ name:"Frontal Lobe",
+ location:"Sits at the front of the brain.",
+ functions:"Planning, decision-making, personality, speech production, and voluntary movement.",
+ example:"When you decide to kick a football, your frontal lobe helps you plan and control the movement."
+ },
+ parietal:{
+ name:"Parietal Lobe",
+ location:"Located near the top and back of the brain.",
+ functions:"Processes touch, pain, temperature, spatial awareness, and object recognition.",
+ example:"When you touch a hot cup, your parietal lobe helps process the sensation of heat."
+ },
+ temporal:{
+ name:"Temporal Lobe",
+ location:"Found on the sides near the ears.",
+ functions:"Hearing, language comprehension, emotion, and memory.",
+ example:"When you listen to your teacher and understand their words, your temporal lobe is working."
+ },
+ occipital:{
+ name:"Occipital Lobe",
+ location:"Positioned at the very back of the brain.",
+ functions:"Processes visual signals from the eyes.",
+ example:"When you look at a football coming toward you, your occipital lobe processes the visual information."
+ },
+ cerebellum:{
+ name:"Cerebellum",
+ location:"Located at the back/base of the brain.",
+ functions:"Coordinates balance, posture, and fine motor skills.",
+ example:"When you ride a bicycle, your cerebellum helps maintain your balance."
+ },
+ brainstem:{
+ name:"Brainstem",
+ location:"Located at the bottom of the brain, linking to the spinal cord.",
+ functions:"Controls automatic functions like breathing, heart rate, and sleep cycles.",
+ example:"Even while sleeping, your brainstem helps control breathing and heart rate."
+ }
+};
+
+let currentRegion="frontal";
+
+function selectRegion(id){
+ currentRegion=id;
+ const r=regions[id];
+
+ document.getElementById("regionName").textContent=r.name;
+ document.getElementById("location").textContent=r.location;
+ document.getElementById("functions").textContent=r.functions;
+ document.getElementById("example").textContent=r.example;
+
+ document.querySelectorAll(".region").forEach(x=>x.classList.remove("selected"));
+ document.getElementById("shape-"+id).classList.add("selected");
+
+ document.querySelectorAll(".region-list button").forEach(b=>{
+ b.classList.toggle("active",b.dataset.id===id);
+ });
+}
+
+const regionButtons=document.getElementById("regionButtons");
+
+Object.keys(regions).forEach(id=>{
+ let b=document.createElement("button");
+ b.textContent=regions[id].name;
+ b.dataset.id=id;
+ b.onclick=()=>selectRegion(id);
+ regionButtons.appendChild(b);
+});
+
+selectRegion("frontal");
+
+// Search support
+const search=document.createElement("input");
+search.className="search";
+search.placeholder="🔎 Search brain regions...";
+document.querySelector("#explore .panel").insertBefore(
+ search,document.querySelector(".brain")
+);
+search.addEventListener("input",()=>{
+ let q=search.value.toLowerCase();
+ document.querySelectorAll(".region-list button").forEach(b=>{
+ b.style.display=b.textContent.toLowerCase().includes(q)?"block":"none";
+ });
+});
+
+// Mode switching
+function showMode(mode,button){
+ document.getElementById("explore").classList.toggle("hidden",mode!=="explore");
+ document.getElementById("quiz").classList.toggle("hidden",mode!=="quiz");
+ document.querySelectorAll(".tab").forEach(b=>{
+ if(b.parentElement.classList.contains("tabs"))b.classList.remove("active");
+ });
+ button.classList.add("active");
+}
+
+// Quiz
+const questions=[
+ {q:"Which brain part is responsible for planning and decision-making?",a:["Temporal Lobe","Frontal Lobe","Cerebellum","Occipital Lobe"],c:1},
+ {q:"Which region processes visual signals?",a:["Parietal Lobe","Brainstem","Occipital Lobe","Temporal Lobe"],c:2},
+ {q:"Which part helps maintain balance while riding a bicycle?",a:["Cerebellum","Frontal Lobe","Temporal Lobe","Brainstem"],c:0},
+ {q:"Where is the temporal lobe located?",a:["At the front","At the bottom","Near the ears","At the back"],c:2},
+ {q:"Which brain part controls automatic breathing?",a:["Parietal Lobe","Brainstem","Occipital Lobe","Cerebellum"],c:1},
+ {q:"Which lobe processes touch and temperature?",a:["Parietal Lobe","Temporal Lobe","Frontal Lobe","Occipital Lobe"],c:0},
+ {q:"Which region helps us understand language?",a:["Cerebellum","Temporal Lobe","Brainstem","Occipital Lobe"],c:1},
+ {q:"Where is the frontal lobe located?",a:["At the front of the brain","At the back","At the bottom","Near the spinal cord"],c:0},
+ {q:"Which brain region coordinates fine motor skills?",a:["Occipital Lobe","Brainstem","Cerebellum","Temporal Lobe"],c:2},
+ {q:"Which lobe is positioned at the very back of the brain?",a:["Frontal Lobe","Parietal Lobe","Temporal Lobe","Occipital Lobe"],c:3}
+];
+
+let index=0,score=0,answered=false;
+
+function loadQuestion(){
+ answered=false;
+ let q=questions[index];
+ document.getElementById("questionNumber").textContent=index+1;
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextButton").disabled=true;
+ document.getElementById("nextButton").textContent=
+ index===9?"See Results →":"Next Question →";
+
+ let area=document.getElementById("answers");
+ area.innerHTML="";
+
+ q.a.forEach((answer,i)=>{
+ let b=document.createElement("button");
+ b.className="answer";
+ b.textContent=answer;
+ b.onclick=()=>checkAnswer(i,b);
+ area.appendChild(b);
+ });
+}
+
+function checkAnswer(choice,button){
+ if(answered)return;
+ answered=true;
+
+ let q=questions[index];
+ let buttons=document.querySelectorAll(".answer");
+
+ buttons[q.c].classList.add("correct");
+
+ if(choice===q.c){
+ score++;
+ document.getElementById("feedback").textContent="✅ Excellent! Correct answer!";
+ document.getElementById("feedback").style.color="#55d6a4";
+ }else{
+ button.classList.add("wrong");
+ document.getElementById("feedback").textContent="❌ Not quite! The correct answer is "+q.a[q.c]+".";
+ document.getElementById("feedback").style.color="#ff9292";
+ }
+
+ document.getElementById("score").textContent=score;
+ document.getElementById("nextButton").disabled=false;
+}
+
+function nextQuestion(){
+ if(index<9){
+ index++;
+ loadQuestion();
+ }else{
+ document.getElementById("questionArea").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("finalScore").textContent=score+"/10";
+ document.getElementById("resultMessage").textContent=
+ score>=8?"Amazing work! You are a Brain Explorer expert!":
+ score>=5?"Good job! Keep learning about the brain!":
+ "Keep exploring! You can improve your score!";
+ }
+}
+
+function restartQuiz(){
+ index=0;
+ score=0;
+ document.getElementById("score").textContent=0;
+ document.getElementById("questionArea").classList.remove("hidden");
+ document.getElementById("result").classList.add("hidden");
+ loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+</body>
+</html>
